@@ -10,6 +10,12 @@ PeopleSphere AI is a full-stack application developed using **Python, FastAPI, R
 
 The application combines traditional HR management functionality with an AI-powered assistant that can process organizational documents, retrieve relevant information, and generate context-aware responses.
 
+> **Project Status: 🚧 In Progress**
+>
+> PeopleSphere AI is an ongoing full-stack development project. It is being developed incrementally, with a focus on integrating HR management capabilities with Generative AI and Retrieval-Augmented Generation (RAG).
+>
+> New features, AI capabilities, and architectural improvements are being explored and implemented as part of the ongoing development.
+
 ## ✨ Key Features
 
 ### 1. HR Management
