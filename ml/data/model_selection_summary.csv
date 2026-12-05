@@ -1,0 +1,2 @@
+Selected Model,Accuracy,F1 Score,Best CV F1 Score,Best Parameters
+Logistic Regression,0.8,0.7933333333333333,0.6066666666666667,"{'classifier__C': 10, 'tfidf__ngram_range': (1, 1)}"

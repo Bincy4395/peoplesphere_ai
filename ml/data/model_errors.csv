@@ -1,0 +1,3 @@
+query,actual,predicted
+what are the standard working hours,ATTENDANCE,ONBOARDING
+when will i receive my employee id,ONBOARDING,PAYROLL

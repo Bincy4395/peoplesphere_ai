@@ -1,0 +1,51 @@
+query,label,cleaned_query
+How many annual leave days are available                        ?,LEAVE,how many annual leave days are available
+How can I apply for sick leave?,LEAVE,how can i apply for sick leave
+What is the maternity leave policy?,LEAVE,what is the maternity leave policy
+Can I carry forward unused annual leave?,LEAVE,can i carry forward unused annual leave
+How do I cancel an approved leave request?,LEAVE,how do i cancel an approved leave request
+Can I take half-day leave?,LEAVE,can i take halfday leave
+How can I check my remaining leave balance?,LEAVE,how can i check my remaining leave balance
+What is the process for emergency leave?,LEAVE,what is the process for emergency leave
+Can I extend my approved leave?,LEAVE,can i extend my approved leave
+How do I check whether my leave was approved?,LEAVE,how do i check whether my leave was approved
+How can I correct a missed punch?,ATTENDANCE,how can i correct a missed punch
+How do I mark my check-in?,ATTENDANCE,how do i mark my checkin
+My attendance is missing for yesterday. What should I do?,ATTENDANCE,my attendance is missing for yesterday what should i do
+What are the standard working hours?,ATTENDANCE,what are the standard working hours
+How can I regularize my attendance?,ATTENDANCE,how can i regularize my attendance
+What should I do if the attendance system is down?,ATTENDANCE,what should i do if the attendance system is down
+How can I view my monthly attendance report?,ATTENDANCE,how can i view my monthly attendance report
+Why is my attendance marked as absent?,ATTENDANCE,why is my attendance marked as absent
+How do I report an attendance discrepancy?,ATTENDANCE,how do i report an attendance discrepancy
+How do I check my attendance history?,ATTENDANCE,how do i check my attendance history
+Where can I download my payslip?,PAYROLL,where can i download my payslip
+When will my salary be credited?,PAYROLL,when will my salary be credited
+How can I view my salary breakdown?,PAYROLL,how can i view my salary breakdown
+What deductions are shown on my payslip?,PAYROLL,what deductions are shown on my payslip
+How do I update my bank account for salary?,PAYROLL,how do i update my bank account for salary
+Why is my salary lower this month?,PAYROLL,why is my salary lower this month
+When is the monthly payroll processed?,PAYROLL,when is the monthly payroll processed
+How can I check my income tax deductions?,PAYROLL,how can i check my income tax deductions
+What should I do if my salary is delayed?,PAYROLL,what should i do if my salary is delayed
+How do I download Form 16?,PAYROLL,how do i download form 16
+What documents are required when joining?,ONBOARDING,what documents are required when joining
+What happens during employee induction?,ONBOARDING,what happens during employee induction
+How do I complete my joining formalities?,ONBOARDING,how do i complete my joining formalities
+Where can I submit my identity documents?,ONBOARDING,where can i submit my identity documents
+When will I receive my employee ID?,ONBOARDING,when will i receive my employee id
+How do I set up my official email account?,ONBOARDING,how do i set up my official email account
+What should I bring on my first working day?,ONBOARDING,what should i bring on my first working day
+How can I check my onboarding task status?,ONBOARDING,how can i check my onboarding task status
+Who is my point of contact during onboarding?,ONBOARDING,who is my point of contact during onboarding
+Where can I find the new joiner checklist?,ONBOARDING,where can i find the new joiner checklist
+How can I contact the HR team?,OTHER,how can i contact the hr team
+Where can I find the employee handbook?,OTHER,where can i find the employee handbook
+How do I update my emergency contact details?,OTHER,how do i update my emergency contact details
+Who should I contact for an HR-related concern?,OTHER,who should i contact for an hrrelated concern
+Where can I find company policies?,OTHER,where can i find company policies
+How can I raise a general HR request?,OTHER,how can i raise a general hr request
+How do I update my personal information?,OTHER,how do i update my personal information
+Where can I find the HR helpdesk details?,OTHER,where can i find the hr helpdesk details
+How can I report a workplace concern?,OTHER,how can i report a workplace concern
+How do I submit a suggestion to HR?,OTHER,how do i submit a suggestion to hr

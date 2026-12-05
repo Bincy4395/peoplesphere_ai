@@ -1,0 +1,52 @@
+
+query,label
+How many annual leave days are available?,LEAVE
+How can I apply for sick leave?,LEAVE
+What is the maternity leave policy?,LEAVE
+Can I carry forward unused annual leave?,LEAVE
+How do I cancel an approved leave request?,LEAVE
+Can I take half-day leave?,LEAVE
+How can I check my remaining leave balance?,LEAVE
+What is the process for emergency leave?,LEAVE
+Can I extend my approved leave?,LEAVE
+How do I check whether my leave was approved?,LEAVE
+How can I correct a missed punch?,ATTENDANCE
+How do I mark my check-in?,ATTENDANCE
+My attendance is missing for yesterday. What should I do?,ATTENDANCE
+What are the standard working hours?,ATTENDANCE
+How can I regularize my attendance?,ATTENDANCE
+What should I do if the attendance system is down?,ATTENDANCE
+How can I view my monthly attendance report?,ATTENDANCE
+Why is my attendance marked as absent?,ATTENDANCE
+How do I report an attendance discrepancy?,ATTENDANCE
+How do I check my attendance history?,ATTENDANCE
+Where can I download my payslip?,PAYROLL
+When will my salary be credited?,PAYROLL
+How can I view my salary breakdown?,PAYROLL
+What deductions are shown on my payslip?,PAYROLL
+How do I update my bank account for salary?,PAYROLL
+Why is my salary lower this month?,PAYROLL
+When is the monthly payroll processed?,PAYROLL
+How can I check my income tax deductions?,PAYROLL
+What should I do if my salary is delayed?,PAYROLL
+How do I download Form 16?,PAYROLL
+What documents are required when joining?,ONBOARDING
+What happens during employee induction?,ONBOARDING
+How do I complete my joining formalities?,ONBOARDING
+Where can I submit my identity documents?,ONBOARDING
+When will I receive my employee ID?,ONBOARDING
+How do I set up my official email account?,ONBOARDING
+What should I bring on my first working day?,ONBOARDING
+How can I check my onboarding task status?,ONBOARDING
+Who is my point of contact during onboarding?,ONBOARDING
+Where can I find the new joiner checklist?,ONBOARDING
+How can I contact the HR team?,OTHER
+Where can I find the employee handbook?,OTHER
+How do I update my emergency contact details?,OTHER
+Who should I contact for an HR-related concern?,OTHER
+Where can I find company policies?,OTHER
+How can I raise a general HR request?,OTHER
+How do I update my personal information?,OTHER
+Where can I find the HR helpdesk details?,OTHER
+How can I report a workplace concern?,OTHER
+How do I submit a suggestion to HR?,OTHER

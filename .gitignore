@@ -22,3 +22,15 @@ frontend/dist/
 # IDE
 .vscode/
 .idea/
+
+
+# MLflow local tracking data
+mlartifacts/
+mlflow.db
+
+# Python ML model files
+ml/models/*.joblib
+
+# Python cache
+__pycache__/
+*.pyc
