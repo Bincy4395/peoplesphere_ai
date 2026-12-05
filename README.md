@@ -1,109 +1,184 @@
 # PeopleSphere AI – HR Management & AI Knowledge Assistant
 
-An AI-powered HR management application that combines employee management capabilities with an intelligent document-based knowledge assistant using Large Language Models (LLMs) and Retrieval-Augmented Generation (RAG).
+An AI-powered HR management application that combines employee management, machine learning-based HR query classification, and an intelligent document-based knowledge assistant powered by Large Language Models (LLMs) and Retrieval-Augmented Generation (RAG).
 
-PeopleSphere AI aims to simplify HR operations and provide intelligent access to organizational knowledge through conversational AI.
+PeopleSphere AI explores how traditional enterprise applications can be enhanced with Machine Learning, Generative AI, and MLOps practices to provide intelligent access to organizational knowledge.
 
 ## 🚀 Project Overview
 
-PeopleSphere AI is a full-stack application developed using **Python, FastAPI, React, and MySQL**, with Generative AI capabilities powered by **LangChain, ChromaDB, and Ollama**.
+PeopleSphere AI is a full-stack application built using **Python, FastAPI, React, and MySQL**.
 
-The application combines traditional HR management functionality with an AI-powered assistant that can process organizational documents, retrieve relevant information, and generate context-aware responses.
+The project integrates three major capabilities:
+
+- **HR Management:** Employee, department, and project management.
+- **Machine Learning:** Classification of employee HR queries into predefined categories.
+- **Generative AI:** Document-based question answering using LangChain, ChromaDB, and Ollama.
+
+The application uses separate backend services for core HR operations and ML-based query classification, alongside a document-based RAG pipeline for answering employee questions.
 
 > **Project Status: 🚧 In Progress**
 >
-> PeopleSphere AI is an ongoing full-stack development project. It is being developed incrementally, with a focus on integrating HR management capabilities with Generative AI and Retrieval-Augmented Generation (RAG).
->
-> New features, AI capabilities, and architectural improvements are being explored and implemented as part of the ongoing development.
+> PeopleSphere AI is an ongoing development project. Features are being implemented incrementally, with a focus on full-stack development, AI integration, MLOps, and production-oriented architecture.
 
 ## ✨ Key Features
 
 ### 1. HR Management
+
 - Employee management
 - Department management
 - Project management
 - RESTful API-based backend architecture
 - MySQL database integration
+- SQLAlchemy ORM
+- Alembic database migrations
 
 ### 2. AI Knowledge Assistant
+
 - AI-powered conversational interface
 - Document-based question answering
 - PDF and DOCX document ingestion
 - Text extraction and document processing
 - Semantic search and document retrieval
-- Context-aware response generation using LLMs
+- Context-aware response generation using Ollama
+- Source information included with relevant answers
+- Conversation history management
 
-### 3. Retrieval-Augmented Generation (RAG)
+### 3. Machine Learning – HR Query Classification
+
+An ML-based classification service predicts the category of employee HR queries.
+
+**Supported categories:**
+
+| Category | Example query |
+|---|---|
+| LEAVE | I want to apply for annual leave |
+| ATTENDANCE | My attendance is not updated |
+| PAYROLL | I need my salary slip |
+| ONBOARDING | How do I complete employee onboarding? |
+| OTHER | Queries outside the predefined categories |
+
+**ML implementation:**
+
+- Text preprocessing
+- TF-IDF feature extraction
+- Model training and evaluation
+- Model comparison
+- Hyperparameter tuning
+- Logistic Regression, Multinomial Naive Bayes, and Linear SVC experiments
+- Selected model: Linear SVC
+- Scikit-learn Pipeline for preprocessing and prediction
+- Model serialization using Joblib
+- FastAPI prediction endpoint
+
+### 4. MLOps – MLflow Integration
+
+The project incorporates an MLflow-based workflow for tracking and managing machine learning experiments.
+
+- MLflow experiment tracking
+- Parameter and metric logging
+- Model artifact logging
+- Model comparison and selection
+- Model registration
+- MLflow Model Registry integration
+- Loading registered model versions for prediction
+- Automated training and model registration pipeline
+
+**MLflow experiment:** `PeopleSphere_HR_Classification`
+
+**Registered model:** `PeopleSphere_HR_Classifier`
+
+### 5. Retrieval-Augmented Generation (RAG)
+
 - Document loading and processing
 - Text chunking and splitting
 - Embedding generation
 - Vector storage using ChromaDB
 - Semantic similarity search
-- Context retrieval for LLM-based response generation
+- Context retrieval
+- LLM-based response generation
 
-### 4. Multiple AI Implementation Approaches
+### 6. Multiple AI Implementation Approaches
 
-The project includes separate AI implementation areas to explore and understand different approaches to building AI applications:
+The project maintains separate implementation areas to explore different approaches to AI application development:
 
 - Custom RAG implementation
 - LangChain-based RAG implementation
-- LLM integration using Ollama
+- Ollama LLM integration
+- Embedding generation and vector search
 
 ## 🛠️ Technology Stack
 
 | Category | Technologies |
 |---|---|
 | Backend | Python, FastAPI |
-| Frontend | React.js |
+| Frontend | React.js, JavaScript |
 | Database | MySQL |
 | ORM | SQLAlchemy |
 | Database Migrations | Alembic |
+| Machine Learning | Scikit-learn |
+| ML Algorithms | Logistic Regression, Multinomial Naive Bayes, Linear SVC |
+| Feature Extraction | TF-IDF |
+| Model Serialization | Joblib |
+| MLOps | MLflow |
 | AI Framework | LangChain |
-| LLM | Ollama |
+| LLM | Ollama – Llama 3.2 |
 | Vector Database | ChromaDB |
-| Embeddings | Ollama Embedding Models |
+| Embeddings | Ollama – nomic-embed-text |
 | Document Processing | PDF, DOCX |
 | API Architecture | REST APIs |
 | Version Control | Git, GitHub |
 
 ## 🏗️ System Architecture
 
-The application follows a modular architecture separating frontend, backend, database, and AI processing components.
+The application follows a modular architecture with separate services for HR management, ML-based classification, and AI-powered document retrieval.
 
 ```text
-                 React Frontend
-                       |
-                       |
-                 FastAPI Backend
-                       |
-          +------------+------------+
-          |            |            |
-       Routers      Services     Repositories
-          |            |            |
-          +------------+------------+
-                       |
-                  MySQL Database
+                         React Frontend
+                              |
+                +-------------+-------------+
+                |                           |
+          HR Management                AI Chatbot
+                |                           |
+          FastAPI Backend             ML Classification API
+             :8000                         :8001
+                |                           |
+          +-----+------+              ML Prediction Service
+          |            |                    |
+       Routers      Services             MLflow Registry
+          |            |                    |
+          +-----+------+               Registered Model
+                |                           |
+          MySQL Database              Predicted HR Category
 
-                 AI Knowledge Assistant
-                       |
-                Document Ingestion
-                       |
-                 Text Extraction
-                       |
-                  Text Chunking
-                       |
-                Embedding Generation
-                       |
-                   ChromaDB
-                       |
-                Semantic Retrieval
-                       |
-                  Retrieved Context
-                       |
-                   Ollama LLM
-                       |
-                 AI Generated Answer
+
+                         AI RAG Pipeline
+                              |
+                       User HR Question
+                              |
+                       Query Processing
+                              |
+                      ChromaDB Retrieval
+                              |
+                      Relevant Context
+                              |
+                        Ollama LLM
+                              |
+                       Generated Answer
+                              |
+                     Sources and Response
 ```
+
+**Chatbot integration flow:**
+
+1. The frontend receives an employee's HR question.
+2. The ML Classification API predicts its HR category.
+3. The predicted category is displayed in the chatbot.
+4. The same question is sent to the LangChain RAG endpoint.
+5. The RAG service retrieves relevant company documents from ChromaDB.
+6. Ollama generates an answer using the retrieved context.
+7. The chatbot displays the answer and available document sources.
+
+The classification and RAG services currently perform separate tasks: classification predicts the query category, while RAG independently retrieves relevant documents.
 
 ## 🔄 RAG Workflow
 
@@ -111,13 +186,58 @@ The AI Knowledge Assistant follows a Retrieval-Augmented Generation workflow.
 
 1. **Document Upload:** Organizational documents in PDF and DOCX formats are provided for processing.
 2. **Document Loading:** Extract text from uploaded documents.
-3. **Text Splitting:** Divide extracted content into smaller chunks for efficient retrieval.
+3. **Text Splitting:** Divide extracted content into smaller chunks.
 4. **Embedding Generation:** Convert text chunks into vector embeddings.
 5. **Vector Storage:** Store embeddings and associated metadata in ChromaDB.
 6. **User Query:** Receive a question through the chatbot interface.
 7. **Semantic Search:** Convert the question into an embedding and retrieve relevant document chunks.
 8. **Context Injection:** Provide retrieved information as context to the LLM.
 9. **Response Generation:** Generate a context-aware answer using Ollama.
+10. **Source Attribution:** Return relevant document source information with the response.
+
+## 🔄 MLOps Workflow
+
+The HR Query Classification module follows an ML experiment and model management workflow.
+
+```text
+        HR Query Dataset
+                |
+         Data Validation
+                |
+        Data Preprocessing
+                |
+          Feature Extraction
+              (TF-IDF)
+                |
+           Train-Test Split
+                |
+          Model Training
+                |
+          Model Evaluation
+                |
+         Model Comparison
+                |
+       Hyperparameter Tuning
+                |
+         Model Selection
+                |
+        MLflow Experiment
+             Tracking
+                |
+          Model Logging
+                |
+        Model Registration
+                |
+        MLflow Model Registry
+                |
+        Prediction Service
+                |
+          FastAPI Endpoint
+```
+
+MLflow is used to track experiments, record evaluation metrics, log model artifacts, and manage registered model versions.
+
+The prediction service loads the configured registered model version from MLflow Model Registry.
 
 ## 📁 Project Structure
 
@@ -135,6 +255,17 @@ peoplesphere_ai/
 │
 ├── frontend/
 │   └── React application
+│
+├── ml/
+│   ├── data/
+│   │   └── HR query dataset
+│   ├── models/
+│   │   └── ML model-related files
+│   ├── api.py
+│   ├── config.py
+│   ├── prediction_service.py
+│   ├── run_pipeline.py
+│   └── ML training and evaluation modules
 │
 ├── migrations/
 │   └── Alembic database migrations
@@ -172,6 +303,7 @@ Make sure the following tools are installed:
 - MySQL
 - Ollama
 - Git
+- MLflow
 
 ### 1. Clone the Repository
 
@@ -191,7 +323,7 @@ python -m venv venv
 
 Windows:
 
-```bash
+```powershell
 venv\Scripts\activate
 ```
 
@@ -203,7 +335,7 @@ pip install -r requirements.txt
 
 ### 3. Database Configuration
 
-Configure your MySQL database connection using the environment variables expected by the backend configuration.
+Configure the MySQL database connection using the environment variables expected by the backend configuration.
 
 Create the required database and configure the connection credentials.
 
@@ -213,97 +345,86 @@ Run database migrations:
 alembic upgrade head
 ```
 
-### 4. Run Backend
+### 4. Run the Main Backend
 
 ```bash
-uvicorn main:app --reload
+uvicorn main:app --reload --port 8000
 ```
 
-Backend API:
+Main backend:
 
 ```text
 http://localhost:8000
 ```
 
-FastAPI Swagger Documentation:
+Swagger documentation:
 
 ```text
 http://localhost:8000/docs
 ```
 
-### 5. Frontend Setup
+### 5. MLflow Setup
 
-Navigate to the frontend directory:
-
-```bash
-cd frontend
-```
-
-Install dependencies:
+Start the MLflow tracking server:
 
 ```bash
-npm install
+mlflow server --host 127.0.0.1 --port 5000
 ```
 
-Start the development server using the frontend's configured development script.
+MLflow UI:
 
-### 6. Ollama Setup
+```text
+http://127.0.0.1:5000
+```
 
-Install and start Ollama, then pull the required LLM and embedding models.
+Make sure the MLflow tracking URI and registered model configuration match the settings in the ML configuration.
 
-Example:
+### 6. Run the HR Classification API
+
+Start the ML prediction service:
+
+```bash
+uvicorn ml.api:app --reload --port 8001
+```
+
+ML API:
+
+```text
+http://127.0.0.1:8001
+```
+
+ML API Swagger documentation:
+
+```text
+http://127.0.0.1:8001/docs
+```
+
+The prediction endpoint is:
+
+```text
+POST /predict
+```
+
+Example request:
+
+```json
+{
+  "query": "I want to apply for annual leave"
+}
+```
+
+Example response:
+
+```json
+{
+  "query": "I want to apply for annual leave",
+  "predicted_category": "LEAVE"
+}
+```
+
+### 7. Ollama Setup
+
+Install and start Ollama, then pull the required models.
 
 ```bash
 ollama pull llama3.2:3b
-ollama pull nomic-embed-text
-```
-
-Make sure the backend AI configuration uses the correct Ollama model names and service URL.
-
-## 🧠 Key Concepts Explored
-
-This project provides practical exposure to:
-
-- Generative AI and Large Language Models
-- Retrieval-Augmented Generation (RAG)
-- LangChain components
-- Document Loaders
-- Text Splitters
-- Embeddings
-- Vector Databases
-- Semantic Search
-- Context Retrieval
-- LLM Integration
-- REST API Development
-- Database Design and ORM
-- Modular Backend Architecture
-
-## 🔮 Future Enhancements
-
-- Advanced Agentic AI workflows
-- AI agents for automating HR operations
-- Tool calling and external system integrations
-- Model Context Protocol (MCP) integration
-- Improved document access control
-- Role-based access and authorization enhancements
-- AI response evaluation and monitoring
-- Cloud deployment and CI/CD automation
-
-## 🎯 Project Objective
-
-The primary objective of PeopleSphere AI is to explore how traditional enterprise applications can be enhanced with Generative AI and intelligent knowledge retrieval.
-
-It serves as a practical learning and development project for understanding full-stack development, AI integration, RAG architectures, and modern AI application development.
-
-## 👩‍💻 Developer
-
-**Bincy Mathew**
-
-Senior Software Engineer | Backend & AI Application Development
-
-- GitHub: https://github.com/Bincy4395
-- Project: https://github.com/Bincy4395/peoplesphere_ai
-
----
-
-*PeopleSphere AI – Connecting HR Management with Intelligent Knowledge Assistance.*
