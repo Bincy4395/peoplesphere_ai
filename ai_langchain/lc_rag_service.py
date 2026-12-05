@@ -4,9 +4,9 @@ from langchain_ollama import ChatOllama
 from ai_langchain.lc_retriever import search_documents
 
 
-# --------------------------------------------------
-# 1. Initialize LangChain LLM
-# --------------------------------------------------
+# ==================================================
+# 1. INITIALIZE LANGCHAIN LLM
+# ==================================================
 
 llm = ChatOllama(
     model="llama3.2:3b",
@@ -14,9 +14,101 @@ llm = ChatOllama(
 )
 
 
-# --------------------------------------------------
-# 2. Generate RAG Answer
-# --------------------------------------------------
+# ==================================================
+# 2. CONTEXTUALIZE FOLLOW-UP QUESTIONS
+# ==================================================
+
+def contextualize_question(
+    question: str,
+    chat_history: list = None,
+):
+    """
+    Convert follow-up questions into standalone
+    search queries using previous conversation.
+    """
+
+    if not chat_history:
+        return question
+
+    # Prepare conversation history
+    history_text = ""
+
+    for message in chat_history:
+        role = message.get("role")
+        content = message.get("content")
+
+        if role in ["user", "assistant"] and content:
+            history_text += (
+                f"{role.capitalize()}: {content}\n"
+            )
+
+    # Create query rewriting prompt
+    prompt = f"""
+You are a conversational query rewriting assistant.
+
+Your task is to rewrite the latest user question
+as a complete, standalone search query.
+
+STRICT RULES:
+
+1. Always return a complete question or search query.
+2. Never return only a number, word or fragment.
+3. Resolve references such as it, this, that and they
+   using the previous conversation.
+4. Identify the topic from the latest relevant
+   conversation messages.
+5. Preserve the meaning of the latest user question.
+6. Do not answer the question.
+7. Do not invent information.
+8. If the question is already standalone,
+   return it unchanged.
+9. Return only the rewritten query.
+
+EXAMPLES:
+
+History:
+User: How many annual leave days are available?
+Assistant: Employees are eligible for 20 days of paid annual leave per year.
+
+Follow-up: Is it paid leave?
+Rewritten query: Is annual leave paid?
+
+History:
+User: How many sick leave days are available?
+Assistant: Employees are eligible for 10 days of paid sick leave per year.
+
+Follow-up: Is it paid?
+Rewritten query: Is sick leave paid?
+
+Conversation History:
+{history_text}
+
+Latest User Question:
+{question}
+
+Rewritten Search Query:
+"""
+
+    response = llm.invoke(prompt)
+
+    rewritten_query = response.content.strip()
+
+    # Remove surrounding quotation marks
+    rewritten_query = rewritten_query.strip("\"'")
+
+    # Validate rewritten query
+    if not rewritten_query:
+        return question
+
+    if len(rewritten_query.split()) < 3:
+        return question
+
+    return rewritten_query
+
+
+# ==================================================
+# 3. GENERATE RAG ANSWER
+# ==================================================
 
 def generate_rag_answer(
     question: str,
@@ -24,7 +116,7 @@ def generate_rag_answer(
 ):
 
     # --------------------------------------------------
-    # 3. Handle Greetings
+    # 3.1 Handle Greetings
     # --------------------------------------------------
 
     greetings = [
@@ -48,16 +140,38 @@ def generate_rag_answer(
         }
 
     # --------------------------------------------------
-    # 4. Retrieve Relevant Documents
+    # 3.2 Limit History for Query Contextualization
+    # --------------------------------------------------
+
+    recent_history = (
+        chat_history[-6:]
+        if chat_history
+        else []
+    )
+
+    # --------------------------------------------------
+    # 3.3 Contextualize Question
+    # --------------------------------------------------
+
+    retrieval_query = contextualize_question(
+        question=question,
+        chat_history=recent_history,
+    )
+
+    print("\nOriginal Question:", question)
+    print("Contextualized Query:", retrieval_query)
+
+    # --------------------------------------------------
+    # 3.4 Retrieve Relevant Documents
     # --------------------------------------------------
 
     results = search_documents(
-        query=question,
+        query=retrieval_query,
         top_k=3,
     )
 
     # --------------------------------------------------
-    # 5. Check Context Availability
+    # 3.5 Check Context Availability
     # --------------------------------------------------
 
     has_relevant_context = bool(results)
@@ -73,7 +187,7 @@ def generate_rag_answer(
         }
 
     # --------------------------------------------------
-    # 6. Extract Document Content
+    # 3.6 Extract Document Content
     # --------------------------------------------------
 
     documents = [
@@ -82,18 +196,19 @@ def generate_rag_answer(
     ]
 
     # --------------------------------------------------
-    # 7. Prepare Context
+    # 3.7 Prepare Company Context
     # --------------------------------------------------
 
     context = "\n\n".join(documents)
 
     # --------------------------------------------------
-    # 8. Prepare Source Information
+    # 3.8 Prepare Source Information
     # --------------------------------------------------
 
     sources = []
 
     for result in results:
+
         source = {
             "source": result.get("source"),
             "category": result.get("category"),
@@ -104,24 +219,27 @@ def generate_rag_answer(
             sources.append(source)
 
     # --------------------------------------------------
-    # 9. Prepare Conversation History
+    # 3.9 Prepare Conversation History
     # --------------------------------------------------
 
     history_text = ""
 
-    if chat_history:
-        for message in chat_history:
+    if recent_history:
+
+        for message in recent_history:
+
             role = message.get("role")
             content = message.get("content")
 
             if role in ["user", "assistant"] and content:
+
                 history_text += (
                     f"{role.capitalize()}: "
                     f"{content}\n"
                 )
 
     # --------------------------------------------------
-    # 10. Create Strict RAG Prompt
+    # 3.10 Create Strict RAG Prompt
     # --------------------------------------------------
 
     prompt = f"""
@@ -169,7 +287,7 @@ on the company context.
 """
 
     # --------------------------------------------------
-    # 11. Generate Answer Using LangChain LLM
+    # 3.11 Generate Answer Using Ollama
     # --------------------------------------------------
 
     response = llm.invoke(prompt)
@@ -177,7 +295,7 @@ on the company context.
     answer = response.content.strip()
 
     # --------------------------------------------------
-    # 12. Return Answer, Sources and Context Status
+    # 3.12 Return Final Response
     # --------------------------------------------------
 
     return {
@@ -187,23 +305,51 @@ on the company context.
     }
 
 
-# --------------------------------------------------
-# 13. Test RAG Service
-# --------------------------------------------------
+# ==================================================
+# 4. TEST RAG SERVICE
+# ==================================================
 
 if __name__ == "__main__":
 
-    question = "What is the annual leave policy?"
+    test_questions = [
+        "How many annual leave days are available?",
+        "Is it paid leave?",
+        "How many sick leave days are available?",
+        "Is it paid?",
+        "What is the maternity leave policy?",
+    ]
 
-    result = generate_rag_answer(question)
+    chat_history = []
 
-    print("\nPeopleSphere AI Answer:")
-    print(result["answer"])
+    for question in test_questions:
 
-    print("\nHas Relevant Context:")
-    print(result["has_relevant_context"])
+        print("\n" + "=" * 60)
 
-    print("\nSources:")
+        print("User Question:", question)
 
-    for source in result["sources"]:
-        print(source["source"])
+        result = generate_rag_answer(
+            question=question,
+            chat_history=chat_history,
+        )
+
+        print("\nPeopleSphere AI Answer:")
+        print(result["answer"])
+
+        print("\nHas Relevant Context:")
+        print(result["has_relevant_context"])
+
+        print("\nSources:")
+
+        for source in result["sources"]:
+            print(source["source"])
+
+        # Maintain history for the next question
+        chat_history.append({
+            "role": "user",
+            "content": question,
+        })
+
+        chat_history.append({
+            "role": "assistant",
+            "content": result["answer"],
+        })

@@ -64,7 +64,7 @@ if __name__ == "__main__":
     print("Collection Name:", vector_store._collection.name)
     print("Total Stored Chunks:", len(stored_data["ids"]))
 
-    user_question = "What is the maternity leave policy?"
+    user_question = "How many annual leave days are available?"
 
     results = search_documents(user_question)
 

@@ -49,6 +49,8 @@ async def chat_with_langchain(
             or str(uuid4())
         )
 
+        print("Generated Conversation ID:", conversation_id)
+
         # Get previous conversation history
         previous_messages = get_chat_history(
             db=db,
@@ -63,6 +65,20 @@ async def chat_with_langchain(
             }
             for message in previous_messages
         ]
+
+        print("\n========== CHAT HISTORY DEBUG ==========")
+
+        print("Employee ID:", employee_id)
+        print("Conversation ID:", conversation_id)
+
+        print("Previous Messages Count:", len(chat_history))
+
+        for message in chat_history:
+            print(
+                f"{message['role']}: {message['content']}"
+            )
+
+        print("========================================\n")
 
         # Save user message
         save_chat_message(
@@ -87,6 +103,8 @@ async def chat_with_langchain(
             role="assistant",
             content=result["answer"],
         )
+
+        print("Returning Conversation ID----:", conversation_id)
 
         return ChatResponse(
             answer=result["answer"],

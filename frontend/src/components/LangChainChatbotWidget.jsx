@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { MessageCircle, X, FileText } from "lucide-react";
+
 import api from "../api/api";
+import mlApi from "../api/mlApi";
 
 function LangChainChatbotWidget() {
   const [isOpen, setIsOpen] = useState(false);
@@ -8,24 +10,19 @@ function LangChainChatbotWidget() {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // Conversation ID
   const [conversationId, setConversationId] = useState(null);
 
   const messagesEndRef = useRef(null);
   const requestIdRef = useRef(0);
 
-  // --------------------------------------------------
   // 1. Auto-scroll to latest message
-  // --------------------------------------------------
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({
       behavior: "smooth",
     });
   }, [messages, loading]);
 
-  // --------------------------------------------------
-  // 2. Send message to LangChain chatbot API
-  // --------------------------------------------------
+  // 2. Send message
   async function handleSend() {
     if (!message.trim() || loading) return;
 
@@ -44,9 +41,58 @@ function LangChainChatbotWidget() {
     setLoading(true);
 
     try {
-      // --------------------------------------------------
-      // 3. Prepare API request
-      // --------------------------------------------------
+      // ------------------------------------------
+      // STEP 1: CLASSIFY HR QUERY
+      // ------------------------------------------
+
+      let predictedCategory;
+
+      try {
+        const classificationResponse = await mlApi.post("/predict", {
+          query: userMessage,
+        });
+
+        if (requestIdRef.current !== currentRequestId) return;
+
+        predictedCategory = classificationResponse.data.predicted_category;
+
+        if (!predictedCategory) {
+          throw new Error("Category was not returned by ML API.");
+        }
+
+        // Display classification result immediately
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "classification",
+            content: predictedCategory,
+          },
+        ]);
+      } catch (classificationError) {
+        if (requestIdRef.current !== currentRequestId) return;
+
+        console.error("HR Classification API Error:", classificationError);
+
+        const errorMessage =
+          classificationError.response?.data?.detail ||
+          classificationError.message ||
+          "Unable to classify the HR query.";
+
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: `HR classification failed: ${errorMessage}`,
+          },
+        ]);
+
+        return;
+      }
+
+      // ------------------------------------------
+      // STEP 2: PREPARE LANGCHAIN REQUEST
+      // ------------------------------------------
+
       const requestData = {
         message: userMessage,
         employee_id: 1,
@@ -56,55 +102,57 @@ function LangChainChatbotWidget() {
         requestData.conversation_id = conversationId;
       }
 
-      // --------------------------------------------------
-      // 4. Send request to LangChain endpoint
-      // --------------------------------------------------
-      const response = await api.post("/chat-langchain/", requestData);
+      // ------------------------------------------
+      // STEP 3: CALL LANGCHAIN RAG API
+      // ------------------------------------------
 
-      if (requestIdRef.current !== currentRequestId) {
-        return;
+      try {
+        const response = await api.post("/chat-langchain/", requestData);
+
+        if (requestIdRef.current !== currentRequestId) return;
+
+        // Save conversation ID
+        setConversationId(response.data.conversation_id);
+
+        // Extract answer and sources
+        const answer = response.data.answer;
+
+        const hasRelevantContext = response.data.has_relevant_context ?? false;
+
+        const sources = hasRelevantContext ? response.data.sources || [] : [];
+
+        // ------------------------------------------
+        // STEP 4: DISPLAY ASSISTANT RESPONSE
+        // ------------------------------------------
+
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: answer,
+            category: predictedCategory,
+            sources: sources,
+            has_relevant_context: hasRelevantContext,
+          },
+        ]);
+      } catch (ragError) {
+        if (requestIdRef.current !== currentRequestId) return;
+
+        console.error("LangChain RAG API Error:", ragError);
+
+        const errorMessage =
+          ragError.response?.data?.detail ||
+          "Unable to generate an answer from HR documents.";
+
+        // Classification result remains visible
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: `Your query was classified as ${predictedCategory}, but the AI answer could not be generated. ${errorMessage}`,
+          },
+        ]);
       }
-
-      // --------------------------------------------------
-      // 5. Save conversation ID
-      // --------------------------------------------------
-      setConversationId(response.data.conversation_id);
-
-      // --------------------------------------------------
-      // 6. Extract answer and context information
-      // --------------------------------------------------
-      const answer = response.data.answer;
-
-      const hasRelevantContext = response.data.has_relevant_context ?? false;
-
-      const sources = hasRelevantContext ? response.data.sources || [] : [];
-
-      // --------------------------------------------------
-      // 7. Store assistant response
-      // --------------------------------------------------
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content: answer,
-          sources: sources,
-          has_relevant_context: hasRelevantContext,
-        },
-      ]);
-    } catch (error) {
-      if (requestIdRef.current !== currentRequestId) {
-        return;
-      }
-
-      console.error("LangChain Chat API Error:", error);
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content: "Unable to get a response. Please try again.",
-        },
-      ]);
     } finally {
       if (requestIdRef.current === currentRequestId) {
         setLoading(false);
@@ -112,9 +160,7 @@ function LangChainChatbotWidget() {
     }
   }
 
-  // --------------------------------------------------
-  // 8. Start a new conversation / close chatbot
-  // --------------------------------------------------
+  // 3. Close chatbot
   function handleCloseChat() {
     requestIdRef.current += 1;
 
@@ -125,9 +171,7 @@ function LangChainChatbotWidget() {
     setLoading(false);
   }
 
-  // --------------------------------------------------
-  // 9. Render chatbot
-  // --------------------------------------------------
+  // 4. Render chatbot
   return (
     <div className="chatbot-widget">
       {isOpen ? (
@@ -151,9 +195,17 @@ function LangChainChatbotWidget() {
                 key={index}
                 className={msg.role === "user" ? "user-message" : "bot-message"}
               >
-                <div>{msg.content}</div>
+                {/* Classification Result */}
+                {msg.role === "classification" ? (
+                  <div className="classification-result">
+                    <strong>Detected HR Category:</strong>
+                    <span>{msg.content}</span>
+                  </div>
+                ) : (
+                  <div>{msg.content}</div>
+                )}
 
-                {/* Show Sources only when relevant context exists */}
+                {/* Source Citations */}
                 {msg.role === "assistant" &&
                   msg.has_relevant_context === true &&
                   msg.sources?.length > 0 && (
@@ -179,7 +231,12 @@ function LangChainChatbotWidget() {
               </div>
             ))}
 
-            {loading && <div className="bot-message">Thinking...</div>}
+            {/* Loading Indicator */}
+            {loading && (
+              <div className="bot-message">
+                Classifying query and generating answer...
+              </div>
+            )}
 
             <div ref={messagesEndRef} />
           </div>
@@ -198,7 +255,11 @@ function LangChainChatbotWidget() {
               }}
             />
 
-            <button type="button" onClick={handleSend} disabled={loading}>
+            <button
+              type="button"
+              onClick={handleSend}
+              disabled={loading || !message.trim()}
+            >
               ➤
             </button>
           </div>

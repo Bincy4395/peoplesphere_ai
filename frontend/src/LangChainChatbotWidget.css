@@ -267,6 +267,22 @@
   border-radius: 10px;
 }
 
+.classification-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #e8f1ff;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.classification-result span {
+  font-weight: 600;
+  color: #2457a7;
+}
+
 /* ========================================
    Responsive Design
 ======================================== */
