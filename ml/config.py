@@ -13,3 +13,9 @@ MAX_ITER = 1000
 
 # TF-IDF configuration
 NGRAM_RANGE = (1, 1)
+
+MLFLOW_TRACKING_URI = "http://127.0.0.1:5000"
+
+REGISTERED_MODEL_NAME = "PeopleSphere_HR_Classifier"
+
+MODEL_VERSION = "2"

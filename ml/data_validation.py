@@ -1,13 +1,15 @@
 
 import pandas as pd
+from pathlib import Path
 
-# 1. Load dataset
-df = pd.read_csv("ml/data/hr_queries.csv")
 
-print("DATA VALIDATION STARTED")
+# Project paths
+BASE_DIR = Path(__file__).resolve().parent
+DATASET_PATH = BASE_DIR / "data" / "hr_queries.csv"
 
-# 2. Define allowed labels
-allowed_labels = {
+
+# Allowed classification categories
+ALLOWED_LABELS = {
     "LEAVE",
     "ATTENDANCE",
     "PAYROLL",
@@ -15,71 +17,111 @@ allowed_labels = {
     "OTHER"
 }
 
-# 3. Check required columns
-required_columns = {"query", "label"}
 
-missing_columns = required_columns - set(df.columns)
+def validate_dataset():
 
-print("\n1. Required Column Validation:")
-if missing_columns:
-    print("Missing columns:", missing_columns)
-else:
-    print("All required columns are available.")
+    print("\n========== DATA VALIDATION ==========")
 
-# 4. Check missing values
-print("\n2. Missing Value Validation:")
-print(df[["query", "label"]].isnull().sum())
+    # 1. Load dataset
+    df = pd.read_csv(DATASET_PATH)
 
-# 5. Check empty strings
-print("\n3. Empty String Validation:")
+    # 2. Required column validation
+    required_columns = {"query", "label"}
+    missing_columns = required_columns - set(df.columns)
 
-empty_queries = (
-    df["query"].fillna("").astype(str).str.strip() == ""
-).sum()
+    if missing_columns:
+        raise ValueError(
+            f"Missing required columns: {missing_columns}"
+        )
 
-empty_labels = (
-    df["label"].fillna("").astype(str).str.strip() == ""
-).sum()
+    print("\n1. Required columns: PASSED")
 
-print("Empty queries:", empty_queries)
-print("Empty labels:", empty_labels)
+    # 3. Missing value validation
+    missing_values = df[["query", "label"]].isnull().sum()
 
-# 6. Check duplicate questions
-print("\n4. Duplicate Validation:")
+    print("\n2. Missing values:")
+    print(missing_values)
 
-duplicate_count = (
-    df["query"].dropna().astype(str).str.strip().str.lower().duplicated()
-).sum()
+    if missing_values.any():
+        raise ValueError("Dataset contains missing values")
 
-print("Duplicate questions:", duplicate_count)
+    # 4. Empty string validation
+    empty_queries = (
+        df["query"].astype(str).str.strip() == ""
+    ).sum()
 
-# 7. Check invalid labels
-print("\n5. Invalid Label Validation:")
+    empty_labels = (
+        df["label"].astype(str).str.strip() == ""
+    ).sum()
 
-labels = set(
-    df["label"].dropna().astype(str).str.strip().str.upper().unique()
-)
+    print("\n3. Empty strings:")
+    print("Empty queries:", empty_queries)
+    print("Empty labels:", empty_labels)
 
-invalid_labels = labels - allowed_labels
+    if empty_queries or empty_labels:
+        raise ValueError("Dataset contains empty values")
 
-if invalid_labels:
-    print("Invalid labels:", invalid_labels)
-else:
-    print("All labels are valid.")
+    # 5. Duplicate validation
+    duplicate_count = (
+        df["query"]
+        .astype(str)
+        .str.strip()
+        .str.lower()
+        .duplicated()
+        .sum()
+    )
 
-# 8. Check whitespace
-print("\n6. Whitespace Validation:")
+    print("\n4. Duplicate questions:", duplicate_count)
 
-whitespace_count = (
-    df["query"].fillna("").astype(str) !=
-    df["query"].fillna("").astype(str).str.strip()
-).sum()
+    if duplicate_count:
+        raise ValueError("Dataset contains duplicate questions")
 
-print("Queries with extra outer spaces:", whitespace_count)
+    # 6. Invalid label validation
+    labels = set(
+        df["label"]
+        .astype(str)
+        .str.strip()
+        .str.upper()
+        .unique()
+    )
 
-# 9. Label distribution
-print("\n7. Label Distribution:")
-print(df["label"].value_counts())
+    invalid_labels = labels - ALLOWED_LABELS
 
-# 10. Final validation summary
-print("\nDATA VALIDATION COMPLETED")
+    print("\n5. Invalid labels:", invalid_labels)
+
+    if invalid_labels:
+        raise ValueError(
+            f"Invalid labels found: {invalid_labels}"
+        )
+
+    missing_labels = ALLOWED_LABELS - labels
+
+    if missing_labels:
+        raise ValueError(
+            f"Missing categories: {missing_labels}"
+        )
+
+    # 7. Whitespace validation
+    whitespace_count = (
+        df["query"].astype(str)
+        != df["query"].astype(str).str.strip()
+    ).sum()
+
+    print("\n6. Queries with outer whitespace:", whitespace_count)
+
+    if whitespace_count:
+        raise ValueError("Queries contain extra outer whitespace")
+
+    # 8. Label distribution
+    print("\n7. Label distribution:")
+    print(df["label"].value_counts())
+
+    print("\nTotal records:", len(df))
+    print("\nDATA VALIDATION PASSED!")
+
+    return df
+
+
+# Standalone execution
+if __name__ == "__main__":
+    validate_dataset()

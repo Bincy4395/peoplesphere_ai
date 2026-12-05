@@ -1,53 +1,59 @@
 
 import pandas as pd
 import re
+from pathlib import Path
 
 
-# 1. Load dataset
-df = pd.read_csv("ml/data/hr_queries.csv")
+# Project paths
+BASE_DIR = Path(__file__).resolve().parent
+RAW_DATA_PATH = BASE_DIR / "data" / "hr_queries.csv"
+CLEANED_DATA_PATH = BASE_DIR / "data" / "hr_queries_cleaned.csv"
 
 
-# 2. Text preprocessing function
-def preprocess_text(text):
+def preprocess_text(text: str) -> str:
+    """
+    Clean an individual HR query.
+    """
 
-    # Convert to lowercase
     text = text.lower()
-
-    # Remove leading and trailing spaces
     text = text.strip()
-
-    # Remove punctuation
     text = re.sub(r"[^\w\s]", "", text)
-
-    # Normalize multiple spaces
     text = " ".join(text.split())
 
     return text
 
 
-# 3. Display original questions
-print("\nOriginal Questions:")
-print(df["query"].head())
+def preprocess_dataset():
+    """
+    Load raw dataset, preprocess queries,
+    and save the cleaned dataset.
+    """
+
+    print("\n========== DATA PREPROCESSING ==========")
+
+    # Load original dataset
+    df = pd.read_csv(RAW_DATA_PATH)
+
+    # Validate required columns before processing
+    required_columns = {"query", "label"}
+
+    if not required_columns.issubset(df.columns):
+        raise ValueError("Dataset must contain query and label columns")
+
+    # Clean query text
+    df["cleaned_query"] = df["query"].apply(preprocess_text)
+
+    # Save cleaned dataset
+    df.to_csv(CLEANED_DATA_PATH, index=False)
+
+    print("Preprocessing completed successfully!")
+    print("Total records:", len(df))
+    print("Dataset shape:", df.shape)
+    print("Saved to:", CLEANED_DATA_PATH)
+
+    return df
 
 
-# 4. Apply preprocessing
-df["cleaned_query"] = df["query"].apply(preprocess_text)
-
-
-# 5. Display cleaned questions
-print("\nCleaned Questions:")
-print(df[["query", "cleaned_query"]].head())
-
-
-# 6. Display dataset shape
-print("\nDataset Shape:")
-print(df.shape)
-
-
-# 7. Save preprocessed dataset
-df.to_csv(
-    "ml/data/hr_queries_cleaned.csv",
-    index=False
-)
-
-print("\nPreprocessing completed successfully!")
+# Standalone execution
+if __name__ == "__main__":
+    preprocess_dataset()

@@ -1,58 +1,69 @@
+
+from pathlib import Path
+
 import pandas as pd
 
-from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.svm import LinearSVC
 
-# 1. Load dataset
-df = pd.read_csv("ml/data/hr_queries_cleaned.csv")
 
-X = df["cleaned_query"]
-y = df["label"]
+BASE_DIR = Path(__file__).resolve().parent
+SPLIT_DIR = BASE_DIR / "reports" / "data_split"
 
-# 2. Split dataset
-X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=0.2,
-    random_state=42,
-    stratify=y
-)
 
-# 3. Create ML pipeline
-model = Pipeline([
-    ("tfidf", TfidfVectorizer()),
-    ("classifier", LogisticRegression(max_iter=1000))
-])
+def train_models():
 
-# 4. Train model
-model.fit(X_train, y_train)
+    print("\n========== MODEL TRAINING ==========")
 
-# 5. Display training information
-print("\n========== MODEL TRAINING ==========")
+    # 1. Load train and test datasets
+    train_df = pd.read_csv(SPLIT_DIR / "train.csv")
+    test_df = pd.read_csv(SPLIT_DIR / "test.csv")
 
-print("Training completed successfully!")
+    X_train = train_df["query"]
+    y_train = train_df["label"]
 
-print("\nTraining Records:", len(X_train))
-print("Testing Records:", len(X_test))
+    X_test = test_df["query"]
+    y_test = test_df["label"]
 
-print("\nModel:", model.named_steps["classifier"])
+    print("Training Records:", len(X_train))
+    print("Testing Records:", len(X_test))
 
-print("\nClasses Learned:")
-print(model.classes_)
+    # 2. Define classifiers
+    models = {
+        "Logistic Regression": LogisticRegression(max_iter=1000),
+        "Naive Bayes": MultinomialNB(),
+        "Linear SVC": LinearSVC()
+    }
 
-# 6. Test sample predictions
-sample_questions = [
-    "How can I apply for sick leave?",
-    "Where can I download my salary slip?",
-    "How do I check my attendance?"
-]
+    trained_models = {}
 
-predictions = model.predict(sample_questions)
+    # 3. Train all models
+    for model_name, classifier in models.items():
 
-print("\n========== SAMPLE PREDICTIONS ==========")
+        pipeline = Pipeline([
+            ("tfidf", TfidfVectorizer()),
+            ("classifier", classifier)
+        ])
 
-for question, prediction in zip(sample_questions, predictions):
-    print(f"\nQuestion: {question}")
-    print(f"Predicted Category: {prediction}")
+        pipeline.fit(X_train, y_train)
+
+        trained_models[model_name] = pipeline
+
+        print(f"{model_name} trained successfully!")
+
+    print("\nAll models trained successfully!")
+
+    # 4. Return trained models and test data
+    return {
+        "trained_models": trained_models,
+        "X_train": X_train,
+        "y_train": y_train,
+        "X_test": X_test,
+        "y_test": y_test
+    }
+
+if __name__ == "__main__":
+    train_models()

@@ -1,52 +1,51 @@
 
-import pandas as pd
 import joblib
 
 from pathlib import Path
-from sklearn.pipeline import Pipeline
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
 
-from ml.config import (
-    DATASET_PATH,
-    MODEL_C,
-    MAX_ITER,
-    NGRAM_RANGE
-)
 
-# 1. Load the cleaned dataset
-df = pd.read_csv(DATASET_PATH)
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_DIR = BASE_DIR / "models"
+MODEL_PATH = MODEL_DIR / "hr_classifier.joblib"
 
-X = df["cleaned_query"]
-y = df["label"]
 
-# 2. Create complete ML pipeline
-model = Pipeline([
-    (
-        "tfidf",
-        TfidfVectorizer(ngram_range=NGRAM_RANGE)
-    ),
-    (
-        "classifier",
-        LogisticRegression(
-            C=MODEL_C,
-            max_iter=MAX_ITER
-        )
+def save_selected_model(selection_result):
+
+    print("\n========== MODEL SAVING ==========")
+
+    # 1. Get selected model details
+    model_name = selection_result["model_name"]
+    model = selection_result["model"]
+    metrics = selection_result["metrics"]
+
+    # 2. Create models directory
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+
+    # 3. Save selected complete pipeline
+    joblib.dump(model, MODEL_PATH)
+
+    print("\nSelected Model:", model_name)
+    print("Model saved successfully!")
+    print("Model location:", MODEL_PATH)
+
+    print("\nModel Performance:")
+    print("CV F1 Score:", metrics["CV F1 Score"])
+    print("Test Accuracy:", metrics["Test Accuracy"])
+    print("Test F1 Score:", metrics["Test F1 Score"])
+
+    return MODEL_PATH
+
+
+if __name__ == "__main__":
+
+    from ml.hyperparameter_tuning import tune_models
+    from ml.model_selection import select_best_model
+
+    best_models, tuning_results = tune_models()
+
+    selection_result = select_best_model(
+        best_models,
+        tuning_results
     )
-])
 
-# 3. Train final model using the full dataset
-model.fit(X, y)
-
-# 4. Create models directory
-model_dir = Path("ml/models")
-model_dir.mkdir(parents=True, exist_ok=True)
-
-# 5. Save the complete pipeline
-model_path = model_dir / "hr_classifier.joblib"
-
-joblib.dump(model, model_path)
-
-print("Model saved successfully!")
-print("Model location:", model_path)
-print("Training records:", len(df))
+    save_selected_model(selection_result)

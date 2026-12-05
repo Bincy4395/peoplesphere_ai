@@ -1,56 +1,70 @@
 
 import pandas as pd
 
+from pathlib import Path
 from sklearn.model_selection import train_test_split
 
-
-# 1. Load preprocessed dataset
-df = pd.read_csv("ml/data/hr_queries_cleaned.csv")
+from ml.config import TEST_SIZE, RANDOM_STATE
 
 
-# 2. Define features (X) and target (y)
-X = df["cleaned_query"]
-y = df["label"]
+# Project paths
+BASE_DIR = Path(__file__).resolve().parent
+
+DATASET_PATH = BASE_DIR / "data" / "hr_queries_cleaned.csv"
+REPORT_DIR = BASE_DIR / "reports" / "data_split"
 
 
-# 3. Split the dataset
-X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=0.2,
-    random_state=42,
-    stratify=y
-)
+def create_train_test_split():
+
+    print("\n========== TRAIN TEST SPLIT ==========")
+
+    # Load cleaned dataset
+    df = pd.read_csv(DATASET_PATH)
+
+    # Features and target
+    X = df["cleaned_query"]
+    y = df["label"]
+
+    # Stratified train-test split
+    X_train, X_test, y_train, y_test = train_test_split(
+        X,
+        y,
+        test_size=TEST_SIZE,
+        random_state=RANDOM_STATE,
+        stratify=y
+    )
+
+    print("\nOriginal Dataset:", len(df))
+    print("Training Records:", len(X_train))
+    print("Testing Records:", len(X_test))
+
+    print("\n========== TRAINING DISTRIBUTION ==========")
+    print(y_train.value_counts())
+
+    print("\n========== TESTING DISTRIBUTION ==========")
+    print(y_test.value_counts())
+
+    # Save split datasets
+    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+
+    train_df = pd.DataFrame({
+        "query": X_train,
+        "label": y_train
+    })
+
+    test_df = pd.DataFrame({
+        "query": X_test,
+        "label": y_test
+    })
+
+    train_df.to_csv(REPORT_DIR / "train.csv", index=False)
+    test_df.to_csv(REPORT_DIR / "test.csv", index=False)
+
+    print("\nTrain and test datasets saved successfully!")
+
+    return X_train, X_test, y_train, y_test
 
 
-# 4. Display dataset sizes
-print("\n========== DATASET SPLIT ==========")
-
-print("Original Dataset:", len(df))
-
-print("Training Records:", len(X_train))
-print("Testing Records:", len(X_test))
-
-
-# 5. Display training category distribution
-print("\n========== TRAINING DISTRIBUTION ==========")
-
-print(y_train.value_counts())
-
-
-# 6. Display testing category distribution
-print("\n========== TESTING DISTRIBUTION ==========")
-
-print(y_test.value_counts())
-
-
-# 7. Display sample training records
-print("\n========== TRAINING SAMPLES ==========")
-
-print(X_train.head())
-
-
-# 8. Display sample testing records
-print("\n========== TESTING SAMPLES ==========")
-
-print(X_test.head())
+# Standalone execution
+if __name__ == "__main__":
+    create_train_test_split()

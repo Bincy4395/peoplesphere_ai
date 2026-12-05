@@ -2,18 +2,29 @@
 from ml.prediction_service import hr_service
 
 
-questions = [
-    "How can I apply for sick leave?",
-    "Where can I download my salary slip?",
-    "How do I check my attendance?",
-    "What documents are required for joining?"
+test_queries = [
+    "I want to apply for annual leave",
+    "My attendance is not updated",
+    "I need my salary slip",
+    "How do I complete employee onboarding?",
+    "Where can I find the employee handbook"
 ]
 
-print("\n========== HR PREDICTIONS ==========")
+print("\n========== REGISTRY MODEL PREDICTION TEST ==========")
 
-for question in questions:
+for query in test_queries:
 
-    category = hr_service.predict(question)
+    prediction = hr_service.predict(query)
 
-    print("\nQuestion:", question)
-    print("Predicted Category:", category)
+    print("\nQuery:", query)
+    print("Predicted Category:", prediction)
+
+
+# Empty query validation
+try:
+
+    hr_service.predict("")
+
+except ValueError as error:
+
+    print("\nEmpty Query Validation:", error)

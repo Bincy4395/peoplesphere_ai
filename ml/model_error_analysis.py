@@ -1,104 +1,95 @@
 
+from pathlib import Path
+
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
 
-from sklearn.metrics import (
-    confusion_matrix,
-    ConfusionMatrixDisplay
-)
-
-# Step 1: Load dataset
-df = pd.read_csv("ml/data/hr_queries_cleaned.csv")
-
-X = df["cleaned_query"]
-y = df["label"]
-
-# Step 2: Split dataset
-X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=0.2,
-    random_state=42,
-    stratify=y
-)
-
-# Step 3: Create pipeline
-model = Pipeline([
-    ("tfidf", TfidfVectorizer()),
-    ("classifier", LogisticRegression(max_iter=1000))
-])
-
-# Step 4: Train model
-model.fit(X_train, y_train)
-
-# Step 5: Predict test data
-y_pred = model.predict(X_test)
-
-# Step 6: Generate confusion matrix
-labels = model.classes_
-
-cm = confusion_matrix(
-    y_test,
-    y_pred,
-    labels=labels
-)
-
-print("\n========== CONFUSION MATRIX ==========")
-print("Labels:", labels)
-print(cm)
-
-# Step 7: Visualize confusion matrix
-display = ConfusionMatrixDisplay(
-    confusion_matrix=cm,
-    display_labels=labels
-)
-
-display.plot(
-    cmap="Blues",
-    xticks_rotation=45
-)
-
-plt.title("HR Query Classification - Confusion Matrix")
-plt.tight_layout()
-plt.savefig("ml/confusion_matrix.png")
-plt.show()
+from ml.model_training import train_models
 
 
-# Step 8: Find incorrect predictions
+BASE_DIR = Path(__file__).resolve().parent
 
-error_df = pd.DataFrame({
-    "query": X_test.values,
-    "actual": y_test.values,
-    "predicted": y_pred
-})
+REPORT_DIR = BASE_DIR / "reports" / "error_analysis"
+ERROR_DIR = BASE_DIR / "data" / "model_errors"
 
-errors = error_df[
-    error_df["actual"] != error_df["predicted"]
-]
 
-print("\n========== ERROR ANALYSIS ==========")
+def analyze_model_errors(training_result=None):
 
-if errors.empty:
-    print("No incorrect predictions found.")
+    print("\n========== MODEL ERROR ANALYSIS ==========")
 
-else:
-    for index, row in errors.iterrows():
+    # Reuse existing trained models
+    if training_result is None:
+        training_result = train_models()
 
-        print("\nQuestion:", row["query"])
-        print("Actual Category:", row["actual"])
-        print("Predicted Category:", row["predicted"])
-        print("Error: Misclassification")
+    trained_models = training_result["trained_models"]
+    X_test = training_result["X_test"]
+    y_test = training_result["y_test"]
 
-# Step 9: Save error records
+    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    ERROR_DIR.mkdir(parents=True, exist_ok=True)
 
-errors.to_csv(
-    "ml/data/model_errors.csv",
-    index=False
-)
+    for model_name, model in trained_models.items():
 
-print("\nError records saved successfully!")
+        print(f"\n========== {model_name} ==========")
+
+        y_pred = model.predict(X_test)
+
+        # Identify incorrect predictions
+        error_df = pd.DataFrame({
+            "query": X_test.values,
+            "actual": y_test.values,
+            "predicted": y_pred
+        })
+
+        errors = error_df[
+            error_df["actual"] != error_df["predicted"]
+        ]
+
+        print("Total Errors:", len(errors))
+
+        if not errors.empty:
+            print(errors.to_string(index=False))
+
+        # Save error CSV
+        file_name = model_name.lower().replace(" ", "_")
+
+        errors.to_csv(
+            ERROR_DIR / f"{file_name}_errors.csv",
+            index=False
+        )
+
+        # Generate confusion matrix
+        cm = confusion_matrix(
+            y_test,
+            y_pred,
+            labels=model.classes_
+        )
+
+        display = ConfusionMatrixDisplay(
+            confusion_matrix=cm,
+            display_labels=model.classes_
+        )
+
+        display.plot(
+            cmap="Blues",
+            xticks_rotation=45
+        )
+
+        plt.title(f"{model_name} - Confusion Matrix")
+        plt.tight_layout()
+
+        plt.savefig(
+            REPORT_DIR / f"{file_name}_confusion_matrix.png"
+        )
+
+        plt.close()
+
+        print("Error CSV and confusion matrix saved.")
+
+    print("\nError analysis completed successfully!")
+
+
+if __name__ == "__main__":
+    analyze_model_errors()

@@ -1,96 +1,71 @@
 
+from pathlib import Path
+
 import pandas as pd
 
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
-from sklearn.feature_extraction.text import TfidfVectorizer
-
-from sklearn.linear_model import LogisticRegression
-from sklearn.naive_bayes import MultinomialNB
-from sklearn.svm import LinearSVC
-
-from sklearn.metrics import accuracy_score, f1_score
-
-
-# Step 1: Load dataset
-df = pd.read_csv("ml/data/hr_queries_cleaned.csv")
-
-X = df["cleaned_query"]
-y = df["label"]
-
-
-# Step 2: Split dataset
-X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=0.2,
-    random_state=42,
-    stratify=y
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score
 )
 
-
-# Step 3: Define algorithms
-models = {
-    "Logistic Regression": LogisticRegression(max_iter=1000),
-    "Naive Bayes": MultinomialNB(),
-    "Linear SVM": LinearSVC()
-}
+from ml.model_training import train_models
 
 
-# Step 4: Store comparison results
-results = []
+BASE_DIR = Path(__file__).resolve().parent
+REPORT_DIR = BASE_DIR / "reports" / "model_comparison"
 
 
-# Step 5: Train and evaluate each model
-for model_name, classifier in models.items():
+def compare_models(training_result=None):
 
-    pipeline = Pipeline([
-        ("tfidf", TfidfVectorizer()),
-        ("classifier", classifier)
-    ])
+    print("\n========== MODEL COMPARISON ==========")
 
-    # Train model
-    pipeline.fit(X_train, y_train)
+    if training_result is None:
+        training_result = train_models()
 
-    # Predict test data
-    y_pred = pipeline.predict(X_test)
+    trained_models = training_result["trained_models"]
+    X_test = training_result["X_test"]
+    y_test = training_result["y_test"]
 
-    # Calculate metrics
-    accuracy = accuracy_score(y_test, y_pred)
+    results = []
 
-    f1 = f1_score(
-        y_test,
-        y_pred,
-        average="weighted",
-        zero_division=0
-    )
+    for model_name, model in trained_models.items():
 
-    results.append({
-        "Model": model_name,
-        "Accuracy": accuracy,
-        "F1 Score": f1
-    })
+        y_pred = model.predict(X_test)
 
-    print(f"\n{model_name} completed!")
+        results.append({
+            "Model": model_name,
+            "Accuracy": accuracy_score(y_test, y_pred),
+            "Precision": precision_score(
+                y_test, y_pred,
+                average="weighted",
+                zero_division=0
+            ),
+            "Recall": recall_score(
+                y_test, y_pred,
+                average="weighted",
+                zero_division=0
+            ),
+            "F1 Score": f1_score(
+                y_test, y_pred,
+                average="weighted",
+                zero_division=0
+            )
+        })
+
+    results_df = pd.DataFrame(results)
+
+    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+
+    output_path = REPORT_DIR / "model_comparison_results.csv"
+    results_df.to_csv(output_path, index=False)
+
+    print(results_df.to_string(index=False))
+    print("\nComparison results saved to:", output_path)
+
+    return results_df
 
 
-# Step 6: Display comparison
-results_df = pd.DataFrame(results)
-
-results_df = results_df.sort_values(
-    by="F1 Score",
-    ascending=False
-)
-
-print("\n========== MODEL COMPARISON ==========")
-
-print(results_df.to_string(index=False))
-
-
-# Step 7: Save results
-results_df.to_csv(
-    "ml/data/model_comparison_results.csv",
-    index=False
-)
-
-print("\nComparison results saved successfully!")
+if __name__ == "__main__":
+    compare_models()

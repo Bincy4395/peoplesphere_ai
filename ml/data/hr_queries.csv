@@ -1,4 +1,3 @@
-
 query,label
 How many annual leave days are available?,LEAVE
 How can I apply for sick leave?,LEAVE
@@ -10,6 +9,18 @@ How can I check my remaining leave balance?,LEAVE
 What is the process for emergency leave?,LEAVE
 Can I extend my approved leave?,LEAVE
 How do I check whether my leave was approved?,LEAVE
+Can I apply for emergency leave,LEAVE
+How many days of casual leave can I take,LEAVE
+What is the procedure for leave cancellation,LEAVE
+Can I apply for leave during probation,LEAVE
+How do I request unpaid leave,LEAVE
+Can I convert sick leave to annual leave,LEAVE
+What happens to unused leave at year end,LEAVE
+How can I check my leave application status,LEAVE
+Can I take consecutive days off,LEAVE
+Who approves my leave request,LEAVE
+How do I request bereavement leave,LEAVE
+Can I modify my leave dates,LEAVE
 How can I correct a missed punch?,ATTENDANCE
 How do I mark my check-in?,ATTENDANCE
 My attendance is missing for yesterday. What should I do?,ATTENDANCE
@@ -20,6 +31,18 @@ How can I view my monthly attendance report?,ATTENDANCE
 Why is my attendance marked as absent?,ATTENDANCE
 How do I report an attendance discrepancy?,ATTENDANCE
 How do I check my attendance history?,ATTENDANCE
+How do I correct my attendance punch,ATTENDANCE
+What should I do if I forget to check out,ATTENDANCE
+How can I view my daily attendance,ATTENDANCE
+Why is my check in time incorrect,ATTENDANCE
+How do I apply for attendance regularization,ATTENDANCE
+Can I correct attendance from last week,ATTENDANCE
+How do I report missing attendance,ATTENDANCE
+What happens if I arrive late to work,ATTENDANCE
+How can I check my working hours,ATTENDANCE
+Why is my attendance showing absent,ATTENDANCE
+How do I update my shift timing,ATTENDANCE
+Can I view my attendance calendar,ATTENDANCE
 Where can I download my payslip?,PAYROLL
 When will my salary be credited?,PAYROLL
 How can I view my salary breakdown?,PAYROLL
@@ -30,6 +53,18 @@ When is the monthly payroll processed?,PAYROLL
 How can I check my income tax deductions?,PAYROLL
 What should I do if my salary is delayed?,PAYROLL
 How do I download Form 16?,PAYROLL
+How can I change my salary bank account,PAYROLL
+Why have I not received my salary yet,PAYROLL
+Where can I see my monthly salary details,PAYROLL
+How do I check my payslip online,PAYROLL
+What is included in my gross salary,PAYROLL
+How can I update my tax declaration,PAYROLL
+Why was tax deducted from my salary,PAYROLL
+How do I download previous payslips,PAYROLL
+When will the payroll team process my salary,PAYROLL
+How can I report an incorrect salary amount,PAYROLL
+Where can I find my annual tax statement,PAYROLL
+How do I update my payroll information,PAYROLL
 What documents are required when joining?,ONBOARDING
 What happens during employee induction?,ONBOARDING
 How do I complete my joining formalities?,ONBOARDING
@@ -40,6 +75,18 @@ What should I bring on my first working day?,ONBOARDING
 How can I check my onboarding task status?,ONBOARDING
 Who is my point of contact during onboarding?,ONBOARDING
 Where can I find the new joiner checklist?,ONBOARDING
+What is the employee joining process,ONBOARDING
+How do I complete my induction program,ONBOARDING
+When will I get my employee identification number,ONBOARDING
+How can I track my joining formalities,ONBOARDING
+What happens on my first day at work,ONBOARDING
+How do I activate my company email,ONBOARDING
+Where should I upload my joining documents,ONBOARDING
+How do I complete the new employee checklist,ONBOARDING
+Who will guide me during my first week,ONBOARDING
+How can I check my employee registration status,ONBOARDING
+What documents should I submit before joining,ONBOARDING
+How do I get access to company systems as a new employee,ONBOARDING
 How can I contact the HR team?,OTHER
 Where can I find the employee handbook?,OTHER
 How do I update my emergency contact details?,OTHER
@@ -50,3 +97,15 @@ How do I update my personal information?,OTHER
 Where can I find the HR helpdesk details?,OTHER
 How can I report a workplace concern?,OTHER
 How do I submit a suggestion to HR?,OTHER
+Hello,OTHER
+Hi,OTHER
+Good morning,OTHER
+Good afternoon,OTHER
+Good evening,OTHER
+How are you?,OTHER
+Thank you,OTHER
+Can you help me?,OTHER
+What can you do?,OTHER
+Tell me something interesting,OTHER
+Who are you?,OTHER
+I have a question,OTHER

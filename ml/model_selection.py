@@ -1,58 +1,73 @@
 
+from pathlib import Path
+
 import pandas as pd
 
-# Step 1: Load model comparison results
-comparison_df = pd.read_csv(
-    "ml/data/model_comparison_results.csv"
-)
+BASE_DIR = Path(__file__).resolve().parent
 
-# Step 2: Load hyperparameter tuning results
-tuning_df = pd.read_csv(
-    "ml/data/hyperparameter_results.csv"
-)
+REPORT_DIR = BASE_DIR / "reports" / "model_selection"
 
-# Step 3: Display model comparison
-print("\n========== MODEL COMPARISON ==========")
 
-print(comparison_df.to_string(index=False))
+def select_best_model(best_models, tuning_results):
 
-# Step 4: Display best hyperparameter configuration
-best_tuning = tuning_df.sort_values(
-    by="mean_test_score",
-    ascending=False
-).iloc[0]
+    print("\n========== MODEL SELECTION ==========")
 
-print("\n========== BEST HYPERPARAMETERS ==========")
+    # 1. Sort tuning results by CV F1 Score
+    tuning_df = tuning_results.sort_values(
+        by="CV F1 Score",
+        ascending=False
+    ).reset_index(drop=True)
 
-print("Best CV F1 Score:", best_tuning["mean_test_score"])
+    print("\n========== TUNED MODEL COMPARISON ==========")
+    print(tuning_df.to_string(index=False))
 
-print("Best Parameters:")
-print(best_tuning["params"])
+    # 2. Select the best candidate
+    best_row = tuning_df.iloc[0]
 
-# Step 5: Identify the best candidate from comparison
-best_model = comparison_df.sort_values(
-    by="F1 Score",
-    ascending=False
-).iloc[0]
+    selected_model_name = best_row["Model"]
 
-print("\n========== SELECTED CANDIDATE ==========")
+    # 3. Retrieve the actual tuned model object
+    selected_model = best_models[selected_model_name]
 
-print("Model:", best_model["Model"])
-print("Accuracy:", best_model["Accuracy"])
-print("F1 Score:", best_model["F1 Score"])
+    print("\n========== SELECTED MODEL ==========")
 
-# Step 6: Save selection summary
-selection = pd.DataFrame([{
-    "Selected Model": best_model["Model"],
-    "Accuracy": best_model["Accuracy"],
-    "F1 Score": best_model["F1 Score"],
-    "Best CV F1 Score": best_tuning["mean_test_score"],
-    "Best Parameters": str(best_tuning["params"])
-}])
+    print("Model:", selected_model_name)
+    print("Best CV F1 Score:", best_row["CV F1 Score"])
+    print("Test Accuracy:", best_row["Test Accuracy"])
+    print("Test F1 Score:", best_row["Test F1 Score"])
+    print("Best Parameters:", best_row["Best Parameters"])
 
-selection.to_csv(
-    "ml/data/model_selection_summary.csv",
-    index=False
-)
+    # 4. Create selection report
+    selection = pd.DataFrame([{
+        "Selected Model": selected_model_name,
+        "CV F1 Score": best_row["CV F1 Score"],
+        "Test Accuracy": best_row["Test Accuracy"],
+        "Test Precision": best_row["Test Precision"],
+        "Test Recall": best_row["Test Recall"],
+        "Test F1 Score": best_row["Test F1 Score"],
+        "Best Parameters": best_row["Best Parameters"]
+    }])
 
-print("\nModel selection summary saved successfully!")
+    # 5. Save selection report
+    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+
+    output_path = REPORT_DIR / "model_selection_summary.csv"
+    selection.to_csv(output_path, index=False)
+
+    print("\nModel selection summary saved:", output_path)
+
+    # 6. Return both model name and actual model object
+    return {
+        "model_name": selected_model_name,
+        "model": selected_model,
+        "metrics": best_row.to_dict()
+    }
+
+
+if __name__ == "__main__":
+
+    from ml.hyperparameter_tuning import tune_models
+
+    best_models, tuning_results = tune_models()
+
+    select_best_model(best_models, tuning_results)
